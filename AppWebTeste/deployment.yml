@@ -1,0 +1,37 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: webappteste-deployment
+  labels:
+    app: webappteste
+spec:
+  replicas: 1 # Quantidade de instâncias da sua app rodando em paralelo
+  selector:
+    matchLabels:
+      app: webappteste
+  template:
+    metadata:
+      labels:
+        app: webappteste
+    spec:
+      imagePullSecrets:
+      - name: acr-auth-secret
+      containers:
+      - name: webappteste-container
+        # Substitua pelo caminho completo da sua imagem no ACR
+        image: splinterxsr.azurecr.io/webappteste:v3 # <-- ALTERAR
+        ports:
+        - containerPort: 8080 # <-- ALTERAR (Porta interna do seu contêiner .NET, ex: 8080 ou 80)
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: webappteste-service
+spec:
+  type: LoadBalancer # Cria um IP público na Azure para acessar sua aplicação web
+  selector:
+    app: webappteste
+  ports:
+    - protocol: TCP
+      port: 80         # Porta externa (onde os usuários vão acessar no navegador)
+      targetPort: 8080 # Porta interna (deve ser idêntica ao containerPort acima) # <-- ALTERAR
